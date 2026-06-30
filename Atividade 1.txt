@@ -1,0 +1,52 @@
+PROPOSTA DE TEXTO DESCRITIVO PARA A ATIVIDADE
+DESCRIÇÃO E CARACTERIZAÇÃO DE BASE DE DADOS PÚBLICOS PARA A GESTÃO DA INOVAÇÃO
+1. Contextualização Institucional 
+Meu nome é Ariane Silva possuo formação em Administração e atuo profissionalmente na Secretaria de Estado da Inovação e Inteligência Artificial, especificamente na Diretoria de Inteligência Artificial. O setor tem como atribuição desenhar, fomentar e aplicar soluções tecnológicas inteligentes e fluxos baseados em dados para otimizar os serviços públicos e impulsionar o ecossistema de inovação paranaense.
+2. Identificação e Origem da Base de Dados 
+Para o desenvolvimento desta atividade e posterior aplicação na construção de painéis gerenciais, foi selecionada a base de dados de Empresas Ativas e Setores de Tecnologia no Paraná, gerida e disponibilizada de forma combinada pela Junta Comercial do Paraná (JUCEPAR) e pelo Instituto Paranaense de Desenvolvimento Econômico e Social (IPARDES).
+•	Link de acesso principal: dados.pr.gov.br (Portal de Dados Abertos do Estado do Paraná) ou pelo portal estatístico do IPARDES.
+3. Aspectos Temporais, Territoriais e Formato de Disponibilização 
+Os dados possuem abrangência territorial estadual, cobrindo detalhadamente os 399 municípios do Paraná. O período coberto compreende a série histórica de empresas ativas e abertas nos últimos 10 anos, permitindo análises de tendência. A periodicidade de atualização é mensal por parte da JUCEPAR e consolidada semestral ou anualmente pelo IPARDES. Os dados são disponibilizados em formatos abertos e legíveis por máquina, predominantemente em .csv e .json, o que viabiliza a futura integração com ferramentas de Business Intelligence (BI) e algoritmos de IA.
+4. Unidade de Análise e Atributos (Campos da Base) 
+A unidade de análise da base é o estabelecimento (empresa/CNPJ). Entre os principais campos, variáveis e atributos disponíveis para extração e modelagem, destacam-se:
+•	Identificadores e Localização: CNPJ (mascarado/parcial para dados abertos), Razão Social, Nome Fantasia, Município, Bairro e Região Administrativa.
+•	Classificação Econômica: Código e descrição do CNAE (Classificação Nacional de Atividades Econômicas), permitindo filtrar especificamente empresas do setor de Tecnologia da Informação, Desenvolvimento de Software, Biotecnologia e P&D.
+•	Porte e Natureza Jurídica: Microempresa (ME), Empresa de Pequeno Porte (EPP), Sociedade Limitada (LTDA), entre outras.
+•	Temporalidade: Data de abertura, data de início das atividades e status cadastral (Ativa/Inativa).
+5. Política de Acesso, Restrições e Privacidade (LGPD) 
+Por se tratar de uma base de dados públicos voltada à transparência e ao fomento econômico, a maior parte das informações cadastrais de pessoas jurídicas é pública. Contudo, em estrita conformidade com a Lei Geral de Proteção de Dados (LGPD), estão sujeitos a restrição e sigilo os dados pessoais dos sócios (como CPF, telefone pessoal e endereço residencial dos proprietários, quando não vinculados estritamente ao endereço comercial da empresa), informações sobre o faturamento real das empresas (protegidas por sigilo fiscal) e detalhes de patentes ou segredos de negócio que ainda não sejam de domínio público.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+
+
+DESCRIÇÃO E CARACTERIZAÇÃO DE BASE DE DADOS PÚBLICOS PARA A GESTÃO DA INOVAÇÃO
+Meu nome é Ariane Silva do Rosário, possuo formação em Administração e atuo profissionalmente na Diretoria de Inteligência Artificial da Secretaria de Estado da Inovação e Inteligência Artificial - SEIA. O setor em que trabalho tem como atribuição principal desenhar, fomentar e aplicar soluções tecnológicas inteligentes e fluxos baseados em dados, visando otimizar os serviços públicos e impulsionar o ecossistema de inovação paranaense. Para o desenvolvimento desta atividade e posterior aplicação na construção de painéis gerenciais, foi selecionada a base de dados de Empresas Ativas e Setores de Tecnologia no Paraná, a qual é gerida e disponibilizada de forma combinada pela Junta Comercial do Paraná (JUCEPAR) e pelo Instituto Paranaense de Desenvolvimento Econômico e Social (IPARDES). O link de acesso principal para essa base é o dados.pr.gov.br, correspondente ao Portal de Dados Abertos do Estado do Paraná, ou também pode ser acessado através do portal estatístico do IPARDES.
+Esses dados possuem abrangência territorial estadual, cobrindo detalhadamente os 399 municípios do Paraná. O período coberto compreende a série histórica de empresas ativas e abertas nos últimos 10 anos, o que permite a realização de robustas análises de tendência. Quanto à periodicidade, a atualização é realizada mensalmente por parte da JUCEPAR e consolidada semestral ou anualmente pelo IPARDES. Ademais, os dados são disponibilizados em formatos abertos e legíveis por máquina, predominantemente em .csv e .json, viabilizando a futura integração com ferramentas de Business Intelligence (BI) e algoritmos de inteligência artificial.
+A unidade de análise da base é o estabelecimento, identificado por empresa ou CNPJ. Entre os principais campos, variáveis e atributos disponíveis para extração e modelagem, destacam-se, primeiramente, os identificadores e a localização, que englobam o CNPJ (mascarado ou parcial para dados abertos), a Razão Social, o Nome Fantasia, o Município, o Bairro e a Região Administrativa. Há também dados de classificação econômica, compreendendo o Código e a descrição do CNAE (Classificação Nacional de Atividades Econômicas), o que permite filtrar especificamente empresas do setor de Tecnologia da Informação, Desenvolvimento de Software, Biotecnologia e Pesquisa e Desenvolvimento (P&D). Além disso, a base apresenta o porte e a natureza jurídica — como Microempresa (ME), Empresa de Pequeno Porte (EPP) e Sociedade Limitada (LTDA) —, bem como a temporalidade, representada pela data de abertura, data de início das atividades e o status cadastral atual, classificado entre Ativa ou Inativa.
+Por fim, no que tange à política de acesso, restrições e privacidade, por se tratar de uma base de dados públicos voltada à transparência e ao fomento econômico, a maior parte das informações cadastrais de pessoas jurídicas é pública. Contudo, em estrita conformidade com a Lei Geral de Proteção de Dados (LGPD), estão sujeitos a restrição e sigilo os dados pessoais dos sócios, como CPF, telefone pessoal e endereço residencial dos proprietários quando não vinculados estritamente ao endereço comercial da empresa. Da mesma forma, as informações sobre o faturamento real das empresas são protegidas por sigilo fiscal, assim como os detalhes de patentes ou segredos de negócio que ainda não sejam de domínio público.
+

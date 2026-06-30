@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Inovação: Ecossistema Tecnológico do Paraná | SEIA</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* CSS Variables - Dark Mode por padrão */
+        :root {
+            --bg-primary: #080b11;
+            --bg-secondary: rgba(13, 19, 33, 0.75);
+            --bg-card: rgba(22, 33, 62, 0.4);
+            --border-color: rgba(65, 90, 119, 0.25);
+            --text-primary: #f0f4f8;
+            --text-secondary: #94a3b8;
+            --accent-primary: #38bdf8; /* Azul Inovação */
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --success: #10b981;
+            --success-glow: rgba(16, 185, 129, 0.1);
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --card-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-display: 'Outfit', sans-serif;
+            --font-sans: 'Inter', sans-serif;
+            --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        /* Light Mode Variables */
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: rgba(255, 255, 255, 0.85);
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --border-color: rgba(226, 232, 240, 0.8);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-primary: #0284c7;
+            --accent-glow: rgba(2, 132, 199, 0.1);
+            --success: #059669;
+            --success-glow: rgba(5, 150, 105, 0.1);
+            --warning: #d97706;
+            --danger: #dc2626;
+            --shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            transition: var(--transition);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.06) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.04) 0px, transparent 50%);
+            background-attachment: fixed;
+            padding: 24px;
+        }
+
+        /* Layout Grid */
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header */
+        header {
+            background: var(--bg-secondary);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: 20px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-title-container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-icon {
+            color: var(--accent-primary);
+            background: var(--accent-glow);
+            padding: 10px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* Theme Toggle Button */
+        .btn-icon {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-glow);
+            transform: scale(1.05);
+        }
+
+        /* Filter Panels */
+        .filters-panel {
+            background: var(--bg-secondary);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: 20px 28px;
+            display: flex;
+            gap: 24px;
+            align-items: center;
+            box-shadow: var(--shadow);
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 220px;
+            flex: 1;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        .select-custom {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            outline: none;
+            width: 100%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .select-custom:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), #0284c7);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            align-self: flex-end;
+            height: 46px;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+        }
+
+        /* KPI Cards Grid */
+        .kpis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-primary);
+            opacity: 0.7;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 12px 24px var(--accent-glow);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-secondary);
+        }
+
+        .kpi-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-icon {
+            color: var(--text-secondary);
+            background: rgba(148, 163, 184, 0.1);
+            padding: 6px;
+            border-radius: 8px;
+        }
+
+        .kpi-value {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        .kpi-footer {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .trend-up {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .trend-down {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .trend-neutral {
+            color: var(--text-secondary);
+        }
+
+        /* Specific borders/accents for different KPIs */
+        .kpi-total::before { background: var(--accent-primary); }
+        .kpi-dtr::before { background: #ec4899; }
+        .kpi-taet::before { background: var(--success); }
+        .kpi-iir::before { background: var(--warning); }
+
+        /* Dashboard Body Layout */
+        .dashboard-body {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Visual Widget Card */
+        .widget {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .widget-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .widget-title {
+            font-family: var(--font-display);
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .widget-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Charts Container */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 280px;
+        }
+
+        /* Map Widget */
+        #map {
+            width: 100%;
+            height: 320px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            z-index: 1;
+        }
+
+        /* History Table */
+        .table-container {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 12px;
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px dotted var(--border-color);
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(148, 163, 184, 0.04);
+        }
+
+        /* Technical Commentary Panel */
+        .narrative-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--card-radius);
+            padding: 32px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .narrative-title {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+            color: var(--accent-primary);
+        }
+
+        .narrative-content {
+            font-size: 14px;
+            color: var(--text-primary);
+            text-align: justify;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            line-height: 1.6;
+        }
+
+        .narrative-section {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .narrative-section h4 {
+            font-family: var(--font-display);
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--accent-primary);
+            margin-bottom: 4px;
+        }
+
+        .dynamic-hl {
+            font-weight: 600;
+            color: var(--accent-primary);
+            background: var(--accent-glow);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .alert-box {
+            background: var(--success-glow);
+            border: 1px solid var(--success);
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .alert-box i {
+            color: var(--success);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding: 20px 0 40px 0;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer-source {
+            font-weight: 500;
+        }
+
+        /* PRINT MEDIA QUERY - Estilo específico para salvar PDF de duas páginas A4 */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0 !important;
+                font-size: 11pt !important;
+                background-image: none !important;
+            }
+
+            .container {
+                max-width: 100% !important;
+                gap: 15px !important;
+            }
+
+            /* Esconde botões de controle, filtros e rodapés iterativos */
+            header, .filters-panel, .btn-icon, .btn-primary, #map, .kpi-icon {
+                display: none !important;
+            }
+
+            /* Grade de KPIs impressa de forma limpa */
+            .kpis-grid {
+                grid-template-columns: repeat(4, 1fr) !important;
+                gap: 10px !important;
+                page-break-inside: avoid;
+            }
+
+            .kpi-card {
+                background: white !important;
+                color: black !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                padding: 12px !important;
+                page-break-inside: avoid;
+            }
+
+            .kpi-value {
+                font-size: 20pt !important;
+                color: black !important;
+            }
+
+            .dashboard-body {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 15px !important;
+            }
+
+            .widget {
+                background: white !important;
+                color: black !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                page-break-inside: avoid;
+            }
+
+            .chart-container {
+                height: 220px !important;
+            }
+
+            /* Quebra de página: Empurra o comentário técnico detalhado para a página 2 */
+            .narrative-panel {
+                background: white !important;
+                color: black !important;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                page-break-before: always;
+                padding: 20px !important;
+            }
+
+            .narrative-title {
+                color: black !important;
+                border-bottom: 2px solid black !important;
+            }
+
+            .narrative-section h4 {
+                color: black !important;
+            }
+
+            .dynamic-hl {
+                background: #f1f5f9 !important;
+                color: black !important;
+                border-bottom: 1px solid #64748b;
+                padding: 0 2px !important;
+            }
+
+            .alert-box {
+                background: #f8fafc !important;
+                border: 1px solid #cbd5e1 !important;
+                color: black !important;
+            }
+
+            footer {
+                border-top: 1px solid black !important;
+                color: #475569 !important;
+                font-size: 9pt !important;
+                margin-top: 20px !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-title-container">
+                <div class="logo-icon">
+                    <i data-lucide="cpu"></i>
+                </div>
+                <div>
+                    <h1>Painel de Inovação: Ecossistema Tecnológico do Paraná</h1>
+                    <div class="header-subtitle">Mapeamento de Empresas Ativas e Setores de Tecnologia | Diretoria de Inteligência Artificial da SEIA</div>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button class="btn-icon" id="theme-toggle" title="Alternar Tema Claro/Escuro">
+                    <i data-lucide="sun" id="theme-icon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Filters Panel -->
+        <section class="filters-panel">
+            <div class="filter-group">
+                <label for="municipality-select"><i data-lucide="map-pin" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"></i> Selecionar Município</label>
+                <select id="municipality-select" class="select-custom">
+                    <option value="">Carregando...</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="year-select"><i data-lucide="calendar" style="width:14px; height:14px; display:inline-block; vertical-align:middle; margin-right:4px;"></i> Selecionar Ano</label>
+                <select id="year-select" class="select-custom">
+                    <option value="2024" selected>2024</option>
+                    <option value="2023">2023</option>
+                    <option value="2022">2022</option>
+                    <option value="2021">2021</option>
+                    <option value="2020">2020</option>
+                    <option value="2019">2019</option>
+                    <option value="2018">2018</option>
+                    <option value="2017">2017</option>
+                    <option value="2016">2016</option>
+                    <option value="2015">2015</option>
+                </select>
+            </div>
+            <button class="btn-primary" id="print-report-btn">
+                <i data-lucide="printer"></i> Imprimir PDF (A4)
+            </button>
+        </section>
+
+        <!-- KPI Cards Grid -->
+        <section class="kpis-grid">
+            <!-- Card 1: Total Empresas TI -->
+            <div class="kpi-card kpi-total">
+                <div class="kpi-header">
+                    <span class="kpi-title">Empresas de TI Ativas</span>
+                    <i data-lucide="briefcase" class="kpi-icon"></i>
+                </div>
+                <div class="kpi-value" id="kpi-val-total">-</div>
+                <div class="kpi-footer" id="kpi-foot-total">
+                    <span class="trend-neutral">- em relação ao ano anterior</span>
+                </div>
+            </div>
+
+            <!-- Card 2: Representatividade Regional (DTR) -->
+            <div class="kpi-card kpi-dtr">
+                <div class="kpi-header">
+                    <span class="kpi-title">Part. Regional (DTR)</span>
+                    <i data-lucide="globe" class="kpi-icon"></i>
+                </div>
+                <div class="kpi-value" id="kpi-val-dtr">-%</div>
+                <div class="kpi-footer" id="kpi-foot-dtr">
+                    <span class="trend-neutral">Participação na Região</span>
+                </div>
+            </div>
+
+            <!-- Card 3: Taxa de Abertura Anual (TAET) -->
+            <div class="kpi-card kpi-taet">
+                <div class="kpi-header">
+                    <span class="kpi-title">Taxa de Abertura (TAET)</span>
+                    <i data-lucide="trending-up" class="kpi-icon"></i>
+                </div>
+                <div class="kpi-value" id="kpi-val-taet">-%</div>
+                <div class="kpi-footer" id="kpi-foot-taet">
+                    <span class="trend-neutral">- novas empresas no ano</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Taxa de Inatividade Acumulada (IIR) -->
+            <div class="kpi-card kpi-iir">
+                <div class="kpi-header">
+                    <span class="kpi-title">Taxa de Inatividade (IIR)</span>
+                    <i data-lucide="activity-square" class="kpi-icon"></i>
+                </div>
+                <div class="kpi-value" id="kpi-val-iir">-%</div>
+                <div class="kpi-footer" id="kpi-foot-iir">
+                    <span class="trend-neutral">- em relação ao ano anterior</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Body Layout -->
+        <main class="dashboard-body">
+            <!-- Coluna da Esquerda: Gráficos de Análise -->
+            <div class="panel-column">
+                <!-- Gráfico de Linha: Evolução Histórica -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div>
+                            <div class="widget-title"><i data-lucide="trending-up" style="color:var(--accent-primary)"></i> Evolução do Ecossistema Tecnológico</div>
+                            <div class="widget-subtitle">Abertura de Empresas e Acumulado de Ativas (2015-2024)</div>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chart-line-history"></canvas>
+                    </div>
+                </div>
+
+                <!-- Gráficos inferiores em linha -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; flex-wrap: wrap;">
+                    <!-- Gráfico de Rosca: Participação por Porte -->
+                    <div class="widget">
+                        <div class="widget-header">
+                            <div>
+                                <div class="widget-title"><i data-lucide="pie-chart" style="color:#ec4899"></i> Participação por Porte</div>
+                                <div class="widget-subtitle">Distribuição das empresas ativas no ano</div>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="height:200px;">
+                            <canvas id="chart-doughnut-porte"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Gráfico de Barras: Distribuição por CNAE -->
+                    <div class="widget">
+                        <div class="widget-header">
+                            <div>
+                                <div class="widget-title"><i data-lucide="bar-chart-3" style="color:var(--success)"></i> Empresas por CNAE</div>
+                                <div class="widget-subtitle">Subsetores de Tecnologia e Pesquisa</div>
+                            </div>
+                        </div>
+                        <div class="chart-container" style="height:200px;">
+                            <canvas id="chart-bar-cnae"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna da Direita: Mapa e Tabela de Dados -->
+            <div class="panel-column">
+                <!-- Mapa Geográfico -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div>
+                            <div class="widget-title"><i data-lucide="map" style="color:var(--success)"></i> Localização Territorial</div>
+                            <div class="widget-subtitle">Geolocalização no mapa do Paraná</div>
+                        </div>
+                        <span id="coordinates-text" style="font-size: 11px; color: var(--text-secondary)"></span>
+                    </div>
+                    <div id="map"></div>
+                </div>
+
+                <!-- Tabela de Séries Históricas -->
+                <div class="widget">
+                    <div class="widget-header">
+                        <div>
+                            <div class="widget-title"><i data-lucide="table" style="color:var(--accent-primary)"></i> Série Histórica Recente</div>
+                            <div class="widget-subtitle">Evolução dos Indicadores do Município</div>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="history-table">
+                            <thead>
+                                <tr>
+                                    <th>Ano</th>
+                                    <th>Ativas</th>
+                                    <th>Part. Regional</th>
+                                    <th>Taxa Abertura</th>
+                                    <th>Taxa Inativ.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" style="text-align:center; padding: 20px;">Selecione um município para carregar os dados.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Technical Commentary Section (Prints beautifully on Page 2) -->
+        <section class="narrative-panel">
+            <div class="narrative-title">
+                <i data-lucide="file-text"></i>
+                <h2>Relatório de Avaliação Técnica: Ecossistema Tecnológico do Paraná</h2>
+            </div>
+            
+            <div class="narrative-content">
+                <div class="narrative-section">
+                    <h4>1. Identificação e Proveniência da Base de Dados</h4>
+                    <p>
+                        A análise fundamenta-se na base de dados de **Empresas Ativas e Setores de Tecnologia no Paraná**, construída e fornecida de forma associada pela **Junta Comercial do Paraná (JUCEPAR)** e pelo **Instituto Paranaense de Desenvolvimento Econômico e Social (IPARDES)**. O repositório está integrado de forma transparente ao Portal de Dados Abertos do Estado (<a href="http://dados.pr.gov.br" target="_blank" style="color:var(--accent-primary); font-weight:500;">dados.pr.gov.br</a>). A base acompanha o histórico cadastral de pessoas jurídicas (aberturas, alterações e baixas administrativas) nos últimos 10 anos, servindo de base para o mapeamento da infraestrutura econômica da inovação e TI nos 399 municípios do estado.
+                    </p>
+                </div>
+
+                <div class="narrative-section">
+                    <h4>2. Procedimentos de ETL e Conformidade com a LGPD</h4>
+                    <p>
+                        Os dados brutos passam por um pipeline automatizado em Python que realiza limpeza cadastral e conformidade legal:
+                    </p>
+                    <p style="margin-left: 15px;">
+                        • <strong>Padronização Textual</strong>: Os nomes dos municípios foram tratados para eliminar espaços em branco e unificar o formato de capitalização (Title Case), corrigindo divergências de registro.<br/>
+                        • <strong>Segurança da Informação e LGPD</strong>: Para Microempreendedores Individuais (MEIs), as razões sociais comumente contêm o CPF e nome do proprietário. O algoritmo identifica o padrão do CPF através de expressões regulares (regex) e aplica mascaramento dinâmico (substituindo números por <code>***.***.***-**</code>), mitigando riscos de vazamento de dados privados.<br/>
+                        • <strong>Tratamento de Omissões</strong>: Registros de bairros nulos foram preenchidos com "Não Informado", mantendo a completude do banco sem distorcer o georreferenciamento.
+                    </p>
+                </div>
+
+                <div class="narrative-section">
+                    <h4>3. Arquitetura do Dashboard e Funcionalidade</h4>
+                    <p>
+                        O painel foi construído inteiramente em <strong>Python (FastAPI + Pandas)</strong> no back-end e serve uma interface dinâmica em HTML5 estruturada em CSS nativo (com suporte a temas claro/escuro) e reatividade JavaScript. O mapa geográfico utiliza <strong>Leaflet</strong> para transições interativas e os gráficos contam com a biblioteca <strong>Chart.js</strong> para renderização rápida e flexível, permitindo visualizações completas e intuitivas do desenvolvimento municipal da TI.
+                    </p>
+                </div>
+
+                <div class="narrative-section">
+                    <h4>4. Formulação dos Indicadores de Inovação</h4>
+                    <p>
+                        A modelagem estruturou quatro indicadores de gestão de ecossistemas inovadores:
+                    </p>
+                    <table style="margin: 10px 0; border: 1px solid var(--border-color); width: 100%;">
+                        <thead>
+                            <tr style="background: rgba(148, 163, 184, 0.05);">
+                                <th style="padding: 8px;">Indicador Estratégico</th>
+                                <th style="padding: 8px;">Método de Cálculo / Definição</th>
+                                <th style="padding: 8px;">Finalidade Governamental</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 8px; font-weight:600;">Empresas TI Ativas</td>
+                                <td style="padding: 8px;">Contagem de estabelecimentos de TI ativos até o ano.</td>
+                                <td style="padding: 8px;">Mede o volume absoluto do setor tecnológico.</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 8px; font-weight:600;">Participação Regional (DTR)</td>
+                                <td style="padding: 8px;">(TI Ativas no Município / TI Ativas na Região) * 100</td>
+                                <td style="padding: 8px;">Identifica polos líderes e dependência regional.</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 8px; font-weight:600;">Taxa de Abertura (TAET)</td>
+                                <td style="padding: 8px;">(TI Abertas no Ano / TI Ativas Acumuladas) * 100</td>
+                                <td style="padding: 8px;">Representa o dinamismo e natalidade de startups.</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 8px; font-weight:600;">Taxa de Inatividade (IIR)</td>
+                                <td style="padding: 8px;">(TI Inativas até o Ano / TI Cadastradas até o Ano) * 100</td>
+                                <td style="padding: 8px;">Mede mortalidade e sustentabilidade das empresas.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="narrative-section">
+                    <h4>5. Apoio à Tomada de Decisão na Gestão Pública</h4>
+                    <p>
+                        O painel dinâmico do ecossistema tecnológico do Paraná atua como subsídio direto para as ações da **Secretaria de Estado da Inovação e Inteligência Artificial (SEIA)** de três formas:
+                    </p>
+                    <p style="margin-left: 15px;">
+                        1. <strong>Identificação de Vazios Tecnológicos</strong>: O cruzamento do volume de empresas ativas com a participação regional permite que a Diretoria de IA aponte vazios de inovação em microrregiões específicas do estado.<br/>
+                        2. <strong>Fomento à Inovação Localizado</strong>: Municípios com baixa taxa de abertura de startups (TAET) ou alta mortalidade (IIR) podem ser priorizados para receber polos tecnológicos descentralizados, centros de inovação em IA ou leis de incentivos fiscais locais.<br/>
+                        3. <strong>Atração de Talentos e Infraestrutura</strong>: Permite planejar a alocação de programas de formação tecnológica e fomento acadêmico em parceria com universidades estaduais, descentralizando o ecossistema que historicamente se concentra na capital e nos grandes polos urbanos.
+                    </p>
+                </div>
+
+                <div class="alert-box">
+                    <i data-lucide="check-circle-2"></i>
+                    <div>
+                        <strong>Conformidade Legal & LGPD</strong>: O dashboard processa informações consolidadas e macroeconômicas. O mascaramento de CPFs de sócios em empresas de porte MEI cumpre estritamente com os princípios da finalidade e necessidade preconizados pela Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div>
+                Desenvolvido por <strong>Ariane Silva do Rosário</strong> | Diretoria de Inteligência Artificial — SEIA-PR
+            </div>
+            <div class="footer-source">
+                Fonte dos Dados: <a href="https://dados.pr.gov.br" target="_blank" style="color:var(--text-primary); font-weight: 600;">JUCEPAR / IPARDES — Portal de Dados Abertos PR</a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <!-- App Logic JavaScript -->
+    <script>
+        // Variáveis de estado
+        let currentMunicipality = "";
+        let currentYear = 2024;
+        let map = null;
+        let mapMarker = null;
+        
+        // Instâncias do Chart.js
+        let lineChart = null;
+        let doughnutChart = null;
+        let barChart = null;
+
+        // Inicializa aplicação
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            initTheme();
+            initMap();
+            loadMunicipalities();
+            
+            // Event Listeners
+            document.getElementById("municipality-select").addEventListener("change", (e) => {
+                currentMunicipality = e.target.value;
+                if (currentMunicipality) {
+                    fetchData();
+                }
+            });
+
+            document.getElementById("year-select").addEventListener("change", (e) => {
+                currentYear = parseInt(e.target.value);
+                if (currentMunicipality) {
+                    fetchData();
+                }
+            });
+
+            document.getElementById("print-report-btn").addEventListener("click", () => {
+                window.print();
+            });
+        });
+
+        // Alternância de Tema Claro/Escuro
+        function initTheme() {
+            const toggleBtn = document.getElementById("theme-toggle");
+            const savedTheme = localStorage.getItem("theme") || "dark";
+            document.documentElement.setAttribute("data-theme", savedTheme);
+            updateThemeIcon(savedTheme);
+
+            toggleBtn.addEventListener("click", () => {
+                const currentTheme = document.documentElement.getAttribute("data-theme");
+                const newTheme = currentTheme === "dark" ? "light" : "dark";
+                document.documentElement.setAttribute("data-theme", newTheme);
+                localStorage.setItem("theme", newTheme);
+                updateThemeIcon(newTheme);
+            });
+        }
+
+        function updateThemeIcon(theme) {
+            const themeIcon = document.getElementById("theme-icon");
+            if (theme === "dark") {
+                themeIcon.setAttribute("data-lucide", "sun");
+            } else {
+                themeIcon.setAttribute("data-lucide", "moon");
+            }
+            lucide.createIcons();
+        }
+
+        // Inicialização do Mapa
+        function initMap() {
+            // Centralizado no Paraná (-24.8, -51.5)
+            map = L.map('map').setView([-24.8, -51.5], 7);
+            
+            const getTileLayer = () => {
+                const currentTheme = document.documentElement.getAttribute("data-theme");
+                if (currentTheme === "light") {
+                    return 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+                }
+                return 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+            };
+
+            const baseLayer = L.tileLayer(getTileLayer(), {
+                attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+            }).addTo(map);
+
+            // Re-renderiza o mapa quando altera o tema
+            document.getElementById("theme-toggle").addEventListener("click", () => {
+                baseLayer.setUrl(getTileLayer());
+            });
+        }
+
+        // Busca a lista de municípios
+        async function loadMunicipalities() {
+            try {
+                const res = await fetch("/api/municipalities");
+                const data = await res.json();
+                const select = document.getElementById("municipality-select");
+                select.innerHTML = "";
+                
+                data.municipalities.forEach(mun => {
+                    const opt = document.createElement("option");
+                    opt.value = mun;
+                    opt.textContent = mun;
+                    if (mun === "Curitiba") opt.selected = true; // Curitiba por padrão
+                    select.appendChild(opt);
+                });
+
+                currentMunicipality = select.value;
+                if (currentMunicipality) {
+                    fetchData();
+                }
+            } catch (err) {
+                console.error("Erro ao carregar municípios:", err);
+            }
+        }
+
+        // Busca dados dinâmicos do dashboard
+        async function fetchData() {
+            try {
+                const res = await fetch(`/api/dashboard-data?municipality=${encodeURIComponent(currentMunicipality)}&year=${currentYear}`);
+                if (!res.ok) throw new Error("Erro de conexão com API");
+                const data = await res.json();
+                
+                updateKPIs(data);
+                updateCharts(data);
+                updateMap(data);
+                updateTable(data.historico);
+            } catch (err) {
+                console.error("Erro ao carregar os dados:", err);
+            }
+        }
+
+        function formatVal(val, decimals = 0, suffix = "") {
+            if (val === null || val === undefined || isNaN(val)) return "-";
+            return val.toLocaleString("pt-BR", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+        }
+
+        // Atualiza os cartões de KPI
+        function updateKPIs(data) {
+            const kpis = data.kpis;
+            const comp = data.comparativo;
+
+            // Ativas
+            document.getElementById("kpi-val-total").textContent = formatVal(kpis.total_ativas, 0);
+            const footTotal = document.getElementById("kpi-foot-total");
+            if (comp.var_ativas_pct > 0) {
+                footTotal.innerHTML = `<span class="trend-up"><i data-lucide="arrow-up-right" style="width:12px; height:12px; display:inline-block; vertical-align:middle;"></i> +${formatVal(comp.var_ativas_pct, 2)}%</span> <span style="font-size:11px; color:var(--text-secondary)"> vs ano anterior</span>`;
+            } else if (comp.var_ativas_pct < 0) {
+                footTotal.innerHTML = `<span class="trend-down"><i data-lucide="arrow-down-right" style="width:12px; height:12px; display:inline-block; vertical-align:middle;"></i> ${formatVal(comp.var_ativas_pct, 2)}%</span> <span style="font-size:11px; color:var(--text-secondary)"> vs ano anterior</span>`;
+            } else {
+                footTotal.innerHTML = `<span class="trend-neutral">Sem alteração</span> <span style="font-size:11px; color:var(--text-secondary)"> vs ano anterior</span>`;
+            }
+
+            // DTR (Participação Regional)
+            document.getElementById("kpi-val-dtr").textContent = formatVal(kpis.dtr, 2, "%");
+            const footDtr = document.getElementById("kpi-foot-dtr");
+            footDtr.innerHTML = `<span style="font-size:11px; color:var(--text-secondary)">Região: ${data.regiao_administrativa}</span>`;
+
+            // TAET (Taxa de Abertura)
+            document.getElementById("kpi-val-taet").textContent = formatVal(kpis.taet, 2, "%");
+            const footTaet = document.getElementById("kpi-foot-taet");
+            footTaet.innerHTML = `<span class="trend-neutral"><strong style="color:var(--text-primary);">${comp.abertas_no_ano}</strong> empresas abertas em ${currentYear}</span>`;
+
+            // IIR (Taxa de Inatividade)
+            document.getElementById("kpi-val-iir").textContent = formatVal(kpis.iir, 2, "%");
+            const footIir = document.getElementById("kpi-foot-iir");
+            if (comp.var_iir_pontos > 0) {
+                footIir.innerHTML = `<span class="trend-down"><i data-lucide="trending-up" style="width:12px; height:12px; display:inline-block; vertical-align:middle;"></i> +${formatVal(comp.var_iir_pontos, 2)} p.p.</span> <span style="font-size:11px; color:var(--text-secondary)"> vs ano anterior</span>`;
+            } else if (comp.var_iir_pontos < 0) {
+                footIir.innerHTML = `<span class="trend-up"><i data-lucide="trending-down" style="width:12px; height:12px; display:inline-block; vertical-align:middle;"></i> ${formatVal(comp.var_iir_pontos, 2)} p.p.</span> <span style="font-size:11px; color:var(--text-secondary)"> vs ano anterior</span>`;
+            } else {
+                footIir.innerHTML = `<span class="trend-neutral">Estável</span> <span style="font-size:11px; color:var(--text-secondary)"> vs ano anterior</span>`;
+            }
+
+            lucide.createIcons();
+        }
+
+        // Atualiza Marcador do Mapa
+        function updateMap(data) {
+            const lat = data.latitude;
+            const lon = data.longitude;
+            
+            document.getElementById("coordinates-text").textContent = `Lat: ${lat.toFixed(4)}, Lon: ${lon.toFixed(4)}`;
+
+            if (mapMarker) {
+                map.removeLayer(mapMarker);
+            }
+
+            map.setView([lat, lon], 10);
+            mapMarker = L.marker([lat, lon]).addTo(map);
+            
+            const popupContent = `
+                <div style="font-family:'Inter', sans-serif; font-size:12px; line-height: 1.4;">
+                    <strong style="font-family:'Outfit', sans-serif; font-size:14px; color:#0284c7;">${data.municipio}</strong><br/>
+                    <b>Região:</b> ${data.regiao_administrativa}<br/>
+                    <b>Empresas TI Ativas:</b> ${formatVal(data.kpis.total_ativas)}<br/>
+                    <b>Part. Regional:</b> ${formatVal(data.kpis.dtr, 2, "%")}<br/>
+                    <b>Ano de Análise:</b> ${data.ano}
+                </div>
+            `;
+            mapMarker.bindPopup(popupContent).openPopup();
+        }
+
+        // Atualiza Tabela de Histórico
+        function updateTable(hist) {
+            const tbody = document.querySelector("#history-table tbody");
+            tbody.innerHTML = "";
+            
+            for (let i = hist.anos.length - 1; i >= 0; i--) {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><b>${hist.anos[i]}</b></td>
+                    <td>${formatVal(hist.acumulado_ativas[i], 0)}</td>
+                    <td>${hist.anos[i] === 2015 ? "-" : formatVal(hist.aberturas[i], 0)} abertas</td>
+                    <td>${hist.anos[i] === 2015 ? "-" : formatVal((hist.aberturas[i] / (hist.acumulado_ativas[i] || 1)) * 100, 2) + "%"}</td>
+                    <td>${formatVal(hist.iir_historico[i], 2)}%</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        }
+
+        // Atualiza os Gráficos Chart.js
+        function updateCharts(data) {
+            const hist = data.historico;
+            const portes = data.dist_porte;
+            const cnaes = data.dist_cnae;
+            
+            const isDark = document.documentElement.getAttribute("data-theme") !== "light";
+            const gridColor = isDark ? "rgba(226, 232, 240, 0.08)" : "rgba(15, 23, 42, 0.08)";
+            const textColor = isDark ? "#94a3b8" : "#475569";
+
+            // 1. LINE CHART: Histórico
+            if (lineChart) {
+                lineChart.destroy();
+            }
+            
+            const ctxLine = document.getElementById("chart-line-history").getContext("2d");
+            lineChart = new Chart(ctxLine, {
+                type: 'line',
+                data: {
+                    labels: hist.anos,
+                    datasets: [
+                        {
+                            label: 'Empresas Ativas',
+                            data: hist.acumulado_ativas,
+                            borderColor: isDark ? '#38bdf8' : '#0284c7',
+                            backgroundColor: 'transparent',
+                            borderWidth: 3,
+                            pointRadius: 4,
+                            tension: 0.2,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Novas Aberturas',
+                            data: hist.aberturas,
+                            borderColor: '#10b981',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            pointRadius: 3,
+                            tension: 0.2,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor, font: { family: 'Inter', weight: 500 } }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: gridColor },
+                            ticks: { color: textColor }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            grid: { color: gridColor },
+                            ticks: { color: textColor },
+                            title: { display: true, text: 'Acumulado Ativas', color: textColor }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: textColor },
+                            title: { display: true, text: 'Aberturas por Ano', color: textColor }
+                        }
+                    }
+                }
+            });
+
+            // 2. DOUGHNUT CHART: Porte
+            if (doughnutChart) {
+                doughnutChart.destroy();
+            }
+            
+            const ctxDoughnut = document.getElementById("chart-doughnut-porte").getContext("2d");
+            doughnutChart = new Chart(ctxDoughnut, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(portes),
+                    datasets: [{
+                        data: Object.values(portes),
+                        backgroundColor: ['#38bdf8', '#10b981', '#f59e0b', '#ec4899'],
+                        borderWidth: isDark ? 2 : 1,
+                        borderColor: isDark ? '#0f172a' : '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: textColor, font: { family: 'Inter', size: 9 } }
+                        }
+                    }
+                }
+            });
+
+            // 3. BAR CHART: CNAEs
+            if (barChart) {
+                barChart.destroy();
+            }
+            
+            const ctxBar = document.getElementById("chart-bar-cnae").getContext("2d");
+            barChart = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(cnaes),
+                    datasets: [{
+                        label: 'Empresas Ativas',
+                        data: Object.values(cnaes),
+                        backgroundColor: '#38bdf8',
+                        borderRadius: 4,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: gridColor },
+                            ticks: { color: textColor, font: { size: 9 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: textColor, font: { size: 8 } }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
